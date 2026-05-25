@@ -1,0 +1,48 @@
+server:
+  port: 8990
+
+spring:
+  application:
+    name: clearpath-api-gateway
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: auth-service
+          uri: lb://CLEARPATH-AUTH-SERVICE
+          predicates:
+            - Path=/api/auth/**
+
+        - id: clearpath-service
+          uri: lb://CLEARPATH-CORE-SERVICE
+          predicates:
+            - Path=/api/incidents/**, /api/corridors/**, /api/checkpoints/**, /api/officers/**
+
+        - id: notification-service
+          uri: lb://CLEARPATH-NOTIFICATION-SERVICE
+          predicates:
+            - Path=/api/notifications/**
+
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins: "*"
+            allowedMethods: "*"
+            allowedHeaders: "*"
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://admin:admin@localhost:8871/eureka/
+  instance:
+    prefer-ip-address: true
+
+jwt:
+  secret: ClearPathAmbulanceCorridorPlatformSecretKey2024VerySecure!
+
+logging:
+  level:
+    org.springframework.cloud.gateway: INFO
